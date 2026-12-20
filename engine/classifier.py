@@ -121,6 +121,21 @@ def classify_request(request):
         if phrase not in conflict_statements
     ]
 
+    deadline_source = next(
+        (
+            sentence for sentence in extract_sentences(request)
+            if _has_exact_deadline(sentence)
+        ),
+        None,
+    )
+
+    if (
+        deadline_source
+        and deadline_source not in conflict_statements
+        and deadline_source not in confirmed
+    ):
+        confirmed.append(deadline_source)
+
     unclear = extract_vague_terms(request)
     missing = []
 

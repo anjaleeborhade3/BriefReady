@@ -368,3 +368,29 @@ def test_responsive_deliverable_is_absent_when_not_specified():
 
     assert "Responsive layout verification" not in names
     assert "Responsive design verification" not in names
+
+def test_deadline_is_in_confirmed_requirements():
+    from engine.backend import analyze_request
+
+    result = analyze_request(
+        "Build a website. Deadline is 25 December 2026."
+    )
+
+    assert "Deadline is 25 December 2026." in result["confirmed"]
+    assert "Deadline" not in result["missing"]
+
+
+def test_deadline_has_evidence_traceability():
+    from engine.backend import analyze_request
+
+    result = analyze_request(
+        "Build a website. Deadline is 25 December 2026."
+    )
+
+    deadline_evidence = [
+        item for item in result["evidence"]
+        if item.get("source") == "Deadline is 25 December 2026."
+    ]
+
+    assert deadline_evidence
+    assert deadline_evidence[0]["status"] == "Confirmed"
