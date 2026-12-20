@@ -1,17 +1,25 @@
-# 📋 BriefReady
+# BriefReady
 
 **Turn vague project requests into structured project briefs.**
 
-BriefReady is a Python-based, rule-driven project requirement analysis tool. It identifies confirmed, unclear and missing information, detects supported requirement conflicts and generates clarification questions.
+BriefReady is a Python-based, rule-driven project requirement analysis tool. It analyses client requests, identifies confirmed, unclear and missing information, detects supported requirement conflicts and generates clarification questions.
 
 ## Features
 
 - Project type identification.
 - Requirement and feature detection.
-- Login, payment and responsive-design conflict detection.
+- Confirmed, unclear and missing information classification.
+- Conflict detection for:
+  - Login requirements.
+  - Payment requirements.
+  - Responsive design.
+  - Different budget values.
+  - Different deadlines.
+  - Different page counts.
+  - Different technology choices.
 - Conflict-aware evidence traceability.
 - Client clarification questions.
-- Project-specific deliverables checklist.
+- Project-specific suggested deliverables checklist.
 - Editable structured project brief.
 - JSON analysis export.
 - Markdown project brief export.
@@ -26,63 +34,61 @@ BriefReady is a Python-based, rule-driven project requirement analysis tool. It 
 
 ## Installation
 
-```bash
-git clone https://github.com/anjaleeborhade3/BriefReady.git
-cd BriefReady
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-```
+    git clone https://github.com/anjaleeborhade3/BriefReady.git
+    cd BriefReady
+    python -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r requirements.txt
 
 ## Run
 
-```bash
-python -m streamlit run app.py
-```
+    python -m streamlit run app.py
 
 ## Run Tests
 
-```bash
-python -m pytest -v tests/
-```
+    python -m pytest -v tests/
 
 ## Project Structure
 
-```text
-BriefReady/
-├── app.py
-├── engine/
-│   ├── backend.py
-│   ├── brief.py
-│   ├── classifier.py
-│   ├── conflicts.py
-│   ├── deliverables.py
-│   ├── evidence.py
-│   ├── extractor.py
-│   └── questions.py
-├── tests/
-├── backups/
-├── requirements.txt
-└── README.md
-```
+    BriefReady/
+    ├── app.py
+    ├── engine/
+    │   ├── backend.py
+    │   ├── brief.py
+    │   ├── classifier.py
+    │   ├── conflicts.py
+    │   ├── deliverables.py
+    │   ├── evidence.py
+    │   ├── exports.py
+    │   ├── extractor.py
+    │   └── questions.py
+    ├── tests/
+    │   ├── test_backend.py
+    │   ├── test_edge_cases.py
+    │   └── test_round2_improvements.py
+    ├── backups/
+    ├── requirements.txt
+    └── README.md
 
 ## How It Works
 
-1. Extracts relevant statements from a client request.
-2. Identifies project type and supported features.
-3. Classifies confirmed, unclear and missing information.
+1. Accepts a client's project request.
+2. Extracts relevant statements and identifies the project type.
+3. Classifies information as confirmed, unclear or missing.
 4. Detects supported contradictory requirements.
 5. Excludes conflicting statements from confirmed requirements.
-6. Generates evidence and clarification questions.
-7. Creates an editable project brief and deliverables checklist.
-8. Exports analysis as JSON and the brief as Markdown.
+6. Preserves evidence to support requirement classification.
+7. Generates client clarification questions.
+8. Creates an editable project brief and suggested deliverables checklist.
+9. Exports analysis as JSON and the brief as Markdown.
 
 ## Limitations
 
 - Uses predefined rules and regular expressions, not an integrated LLM.
 - Detects only supported project types, features and conflict patterns.
 - Complex natural-language statements may require manual review.
-- Generated deliverables are suggested checklist items, not a verified project scope.
+- Generated deliverables are suggestions, not client-confirmed scope.
+- Client clarification is required to resolve detected conflicts and missing decisions.
 
 ## Author
 

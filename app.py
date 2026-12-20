@@ -1,8 +1,8 @@
-import json
+import logging
 import streamlit as st
 
 from engine.backend import analyze_request
-from engine.brief import render_markdown_brief
+from engine.exports import build_json_export, build_markdown_export
 
 
 st.set_page_config(
@@ -36,8 +36,9 @@ if st.button("Generate Project Brief", type="primary"):
                 if key.startswith("deliverable_"):
                     del st.session_state[key]
             st.rerun()
-        except Exception as error:
-            st.error(f"Analysis failed: {error}")
+        except Exception:
+            logging.exception("BriefReady analysis failed")
+            st.error("Analysis could not be completed. Please review the request and try again.")
 
 
 if "brief_result" in st.session_state:
@@ -179,7 +180,8 @@ if "brief_result" in st.session_state:
         st.rerun()
 
     st.divider()
-    st.header("Project Deliverables Checklist")
+    st.header("Suggested Project Deliverables")
+    st.info("These are suggested tasks generated from the project type and detected features. They are not client-confirmed requirements; review them before approval.")
 
     deliverables = []
 
@@ -198,22 +200,20 @@ if "brief_result" in st.session_state:
     result["deliverables"] = deliverables
     st.session_state["brief_result"] = result
 
-    markdown_brief = render_markdown_brief(
-        result["project_brief"],
-        deliverables,
-    )
+    result["deliverables"] = deliverables
+    st.session_state["brief_result"] = result
+    markdown_brief = build_markdown_export(result)
 
     st.divider()
     st.header("Export Project Brief")
 
     st.subheader("Markdown Preview")
+    st.caption("Use the copy icon on the code preview to copy the complete brief.")
     st.code(markdown_brief, language="markdown")
-
-    export_data = dict(result)
 
     st.download_button(
         "Download Analysis as JSON",
-        data=json.dumps(export_data, indent=2, ensure_ascii=False),
+        data=build_json_export(result),
         file_name="briefready_analysis.json",
         mime="application/json",
     )

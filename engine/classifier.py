@@ -160,7 +160,7 @@ def classify_request(request):
                 if item["feature"] != feature
             ]
 
-    if not _has_budget(request):
+    if not _has_budget(request) or "Budget" in conflicting_topics:
         missing.append("Budget")
 
     if not re.search(
@@ -171,7 +171,7 @@ def classify_request(request):
     ):
         missing.append("Target Audience")
 
-    if not _has_exact_deadline(request):
+    if not _has_exact_deadline(request) or "Deadline" in conflicting_topics:
         missing.append("Deadline")
 
     is_website = bool(re.search(
@@ -180,16 +180,16 @@ def classify_request(request):
         re.IGNORECASE,
     ))
 
-    if is_website and not re.search(
-        r"\b\d+\s+pages?\b", request, re.IGNORECASE
+    if is_website and (
+        not re.search(r"\b\d+\s+pages?\b", request, re.IGNORECASE)
+        or "Page Count" in conflicting_topics
     ):
         missing.append("Page Count")
 
     if not re.search(
         r"\b(python|django|flask|react|angular|wordpress|streamlit)\b",
-        request,
-        re.IGNORECASE,
-    ):
+        request, re.IGNORECASE,
+    ) or "Technology" in conflicting_topics:
         missing.append("Technology")
 
     if not re.search(
