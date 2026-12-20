@@ -44,6 +44,10 @@ if "brief_result" in st.session_state:
     result = st.session_state["brief_result"]
 
     st.divider()
+    st.header("Original Client Request")
+    st.code(result["original_request"], language="text")
+
+    st.divider()
     st.header("Analysis Results")
 
     col1, col2, col3 = st.columns(3)

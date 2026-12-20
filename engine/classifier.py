@@ -87,7 +87,8 @@ def extract_features(request):
         for sentence in sentences:
             if re.search(pattern, sentence, re.IGNORECASE):
                 if feature == "Responsive Design" and re.search(
-                    r"\b(?:not|never)\s+(?:be\s+)?responsive\b",
+                    r"\b(?:not|never)\s+(?:be\s+)?responsive\b|"
+                    r"\bresponsive\s+design\s+(?:is\s+)?not\s+(?:required|needed)\b",
                     sentence,
                     re.IGNORECASE,
                 ):

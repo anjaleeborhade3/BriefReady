@@ -305,3 +305,18 @@ def test_responsive_website_includes_responsive_deliverable():
 
     names = [item["name"] for item in result["deliverables"]]
     assert "Responsive layout verification" in names
+
+
+def test_responsive_design_is_not_required_excludes_deliverable():
+    from engine.backend import analyze_request
+
+    result = analyze_request(
+        "Build a website. Responsive design is not required."
+    )
+
+    assert "Responsive Design" not in result["features"]
+
+    names = [item["name"] for item in result["deliverables"]]
+
+    assert "Responsive layout verification" not in names
+    assert "Responsive design verification" not in names

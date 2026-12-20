@@ -3,8 +3,9 @@ import re
 
 def generate_deliverables(project_type, features, request=""):
     responsive_not_required = bool(re.search(
-        r"\b(?:not|never)\s+(?:be\s+)?responsive\b|"
-        r"\bresponsive\s+design\s+not\s+required\b",
+        r"\bresponsive\s+design\s+(?:is\s+)?not\s+(?:required|needed)\b|"
+        r"\b(?:should|must)\s+not\s+be\s+responsive\b|"
+        r"\bnot\s+responsive\b",
         request,
         re.IGNORECASE,
     ))
