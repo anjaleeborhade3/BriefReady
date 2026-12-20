@@ -24,7 +24,7 @@ def generate_deliverables(project_type, features, request=""):
             "Browser compatibility testing",
         ])
 
-        if not responsive_not_required:
+        if "Responsive Design" in features and not responsive_not_required:
             items.append("Responsive layout verification")
 
     if project_type == "Mobile Application":
@@ -40,7 +40,6 @@ def generate_deliverables(project_type, features, request=""):
         "Product Search": "Product search functionality",
         "Shopping Cart": "Shopping cart functionality",
         "Order Tracking": "Order tracking functionality",
-        "Responsive Design": "Responsive design verification",
         "Admin Dashboard": "Admin dashboard functionality",
     }
 

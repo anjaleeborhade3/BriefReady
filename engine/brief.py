@@ -21,15 +21,25 @@ def build_project_brief(classification, original_request):
     )
 
     audience_match = re.search(
-        r"\b(?:for|targeting)\s+(?:college\s+)?"
-        r"(?:students|customers|users|children|businesses)\b",
+        r"\b(?:for|targeting)\s+"
+        r"(?P<audience>(?:college\s+)?"
+        r"(?:students|customers|users|children|businesses))\b",
         text,
         re.IGNORECASE
     )
 
+    date_pattern = (
+        r"(?:\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?"
+        r"|\d{1,2}\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|"
+        r"apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|"
+        r"sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+        r"(?:\s+\d{4})?)"
+    )
     deadline_match = re.search(
-        r"\bby\s+\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b|"
-        r"\bby\s+\d{1,2}\s+[A-Za-z]+\s*\d{0,4}",
+        rf"\b(?:deadline|due date|delivery date)\s*"
+        rf"(?:(?:is|:|-)\s*)?(?:by\s+)?"
+        rf"(?P<date>{date_pattern})\b|"
+        rf"\bby\s+(?P<by_date>{date_pattern})\b",
         text,
         re.IGNORECASE
     )
@@ -60,8 +70,14 @@ def build_project_brief(classification, original_request):
         "project_type": classification.get("project_type") or "",
         "project_overview": text,
         "budget": budget_match.group(0) if budget_match else "",
-        "target_audience": audience_match.group(0) if audience_match else "",
-        "deadline": deadline_match.group(0) if deadline_match else "",
+        "target_audience": (
+            audience_match.group("audience").title()
+            if audience_match else ""
+        ),
+        "deadline": (
+            deadline_match.group("date") or deadline_match.group("by_date")
+            if deadline_match else ""
+        ),
         "page_count": page_match.group(0) if page_match else "",
         "technology": technology_match.group(0) if technology_match else "",
         "login_requirement": login,

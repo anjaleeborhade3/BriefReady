@@ -17,15 +17,19 @@ def _has_budget(text):
 
 
 def _has_exact_deadline(text):
-    pattern = (
-        r"\bby\s+(?:\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?"
+    date_pattern = (
+        r"(?:\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?"
         r"|\d{1,2}\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|"
         r"apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|"
         r"sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
-        r"(?:\s+\d{4})?)\b"
+        r"(?:\s+\d{4})?)"
+    )
+    pattern = (
+        rf"\b(?:deadline|due date|delivery date)\s*"
+        rf"(?:(?:is|:|-)\s*)?(?:by\s+)?{date_pattern}\b|"
+        rf"\bby\s+{date_pattern}\b"
     )
     return bool(re.search(pattern, text, re.IGNORECASE))
-
 
 def extract_project_type(request):
     checks = [

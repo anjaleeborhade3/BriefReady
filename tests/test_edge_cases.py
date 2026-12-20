@@ -320,3 +320,51 @@ def test_responsive_design_is_not_required_excludes_deliverable():
 
     assert "Responsive layout verification" not in names
     assert "Responsive design verification" not in names
+
+
+def test_deadline_without_by_is_detected():
+    from engine.backend import analyze_request
+
+    result = analyze_request("Build a website. Deadline is 25 December 2026.")
+    assert "Deadline" not in result["missing"]
+    assert result["project_brief"]["deadline"] == "25 December 2026"
+
+
+def test_deadline_with_colon_is_detected():
+    from engine.backend import analyze_request
+
+    result = analyze_request("Build a website. Deadline: 25 December 2026.")
+    assert "Deadline" not in result["missing"]
+    assert result["project_brief"]["deadline"] == "25 December 2026"
+
+
+def test_due_date_is_detected():
+    from engine.backend import analyze_request
+
+    result = analyze_request("Build a website. Due date is 25 December 2026.")
+    assert "Deadline" not in result["missing"]
+    assert result["project_brief"]["deadline"] == "25 December 2026"
+
+
+def test_target_audience_is_normalized():
+    from engine.backend import analyze_request
+
+    result = analyze_request("Build a website for students.")
+    assert result["project_brief"]["target_audience"] == "Students"
+
+
+def test_college_target_audience_is_normalized():
+    from engine.backend import analyze_request
+
+    result = analyze_request("Build a website for college students.")
+    assert result["project_brief"]["target_audience"] == "College Students"
+
+
+def test_responsive_deliverable_is_absent_when_not_specified():
+    from engine.backend import analyze_request
+
+    result = analyze_request("Build a website.")
+    names = [item["name"] for item in result["deliverables"]]
+
+    assert "Responsive layout verification" not in names
+    assert "Responsive design verification" not in names
