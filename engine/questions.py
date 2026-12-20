@@ -1,6 +1,3 @@
-import re
-
-
 def generate_questions(classification, conflicts=None):
     questions = []
 
@@ -11,11 +8,15 @@ def generate_questions(classification, conflicts=None):
         "Page Count": "How many pages should the website have?",
         "Technology": "Is there a preferred technology or platform?",
         "Login Requirement": "Should users be able to log in?",
+        "Project Type": (
+            "What type of project is required "
+            "(website, web application, mobile app, or another platform)?"
+        ),
     }
 
     for field in classification.get("missing", []):
         question = question_map.get(field)
-        if question:
+        if question and question not in questions:
             questions.append(question)
 
     vague_questions = {
@@ -44,7 +45,7 @@ def generate_questions(classification, conflicts=None):
         topic = conflict.get("topic", "requirement")
         question = (
             f"The request contains conflicting statements about {topic}. "
-            f"Which requirement should be followed?"
+            "Which requirement should be followed?"
         )
         if question not in questions:
             questions.append(question)

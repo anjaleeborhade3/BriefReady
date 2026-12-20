@@ -37,6 +37,8 @@ def extract_vague_terms(request):
 def extract_requirements(request):
     patterns = [
         r"\b(?:build|create|develop|design|make)\b.*\b(?:website|web application|web app|mobile app|application|app)\b",
+        r"\b(?:e-commerce|ecommerce|online store|online shopping)\b.*\b(?:website|web application|web app|platform)\b",
+        r"\b(?:website|web application|web app|platform)\b.*\b(?:e-commerce|ecommerce|online store|online shopping)\b",
         r"\b\d+\s+pages?\b",
         r"(?:₹|rs\.?\s*)\d[\d,]*(?:\.\d+)?",
         r"\$\s*\d[\d,]*(?:\.\d+)?",
@@ -48,6 +50,8 @@ def extract_requirements(request):
         r"\b(?:for|targeting)\s+(?:college\s+)?students\b",
         r"\b(?:android|ios)\b",
         r"\bresponsive\b",
+        r"\bproduct search\b",
+        r"\bpayment integration\b",
     ]
 
     results = []

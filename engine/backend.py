@@ -1,7 +1,8 @@
 from .classifier import classify_request
-from .conflicts import detect_conflicts
 from .evidence import build_evidence
 from .questions import generate_questions
+from .deliverables import generate_deliverables
+from .brief import build_project_brief
 
 
 def analyze_request(request):
@@ -12,14 +13,32 @@ def analyze_request(request):
         raise ValueError("Please enter a project request.")
 
     classification = classify_request(request)
-    conflicts = detect_conflicts(request)
+    conflicts = classification["conflicts"]
 
-    return {
+    deliverables = generate_deliverables(
+        classification["project_type"],
+        classification["features"],
+        request,
+    )
+
+    result = {
         "original_request": request,
         "confirmed": classification["confirmed"],
         "unclear": classification["unclear"],
         "missing": classification["missing"],
-        "evidence": build_evidence(classification),
+        "project_type": classification["project_type"],
+        "features": classification["features"],
+        "evidence": build_evidence(classification, conflicts),
         "conflicts": conflicts,
         "questions": generate_questions(classification, conflicts),
+        "deliverables": [
+            {"name": item, "completed": False}
+            for item in deliverables
+        ],
     }
+
+    result["project_brief"] = build_project_brief(
+        result, request
+    )
+
+    return result
