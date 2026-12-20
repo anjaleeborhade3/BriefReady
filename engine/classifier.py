@@ -59,6 +59,14 @@ def extract_project_type(request):
 
 def extract_features(request):
     feature_patterns = {
+         "Course Browsing": (
+            r"\b(?:browse|explore|view) courses\b|"
+            r"\bbrowse course catalog\b"
+        ),
+        "Study Materials Access": (
+            r"\b(?:access|download|view|get) study materials\b|"
+            r"\bstudy materials\b"
+        ),
         "Product Search": r"\bproduct search\b|\bsearch products\b",
         "Payment Integration": (
             r"\bpayment integration\b|"

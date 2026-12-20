@@ -44,6 +44,11 @@ def build_project_brief(classification, original_request):
         re.IGNORECASE
     )
 
+    conflicts = {
+        item.get("topic")
+        for item in classification.get("conflicts", [])
+    }
+
     login_conflict = any(
         item.get("topic") == "Login"
         for item in classification.get("conflicts", [])
@@ -69,17 +74,20 @@ def build_project_brief(classification, original_request):
     return {
         "project_type": classification.get("project_type") or "",
         "project_overview": text,
-        "budget": budget_match.group(0) if budget_match else "",
+        "budget": "Needs clarification" if "Budget" in conflicts else (budget_match.group(0) if budget_match else ""),
         "target_audience": (
             audience_match.group("audience").title()
             if audience_match else ""
         ),
         "deadline": (
-            deadline_match.group("date") or deadline_match.group("by_date")
-            if deadline_match else ""
+            "Needs clarification" if "Deadline" in conflicts
+            else (
+                deadline_match.group("date") or deadline_match.group("by_date")
+                if deadline_match else ""
+            )
         ),
-        "page_count": page_match.group(0) if page_match else "",
-        "technology": technology_match.group(0) if technology_match else "",
+        "page_count": "Needs clarification" if "Page Count" in conflicts else (page_match.group(0) if page_match else ""),
+        "technology": "Needs clarification" if "Technology" in conflicts else (technology_match.group(0) if technology_match else ""),
         "login_requirement": login,
         "features": ", ".join(classification.get("features", [])),
     }
