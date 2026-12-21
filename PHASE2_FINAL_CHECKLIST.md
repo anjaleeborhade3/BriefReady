@@ -5,17 +5,19 @@
 - Project: BriefReady
 - Repository: https://github.com/anjaleeborhade3/BriefReady
 - Live App: https://briefready-anjali.streamlit.app/
-- Last previously verified commit: a7d5903413a6
+- Latest verified pushed commit: 10e15d4 (login conflict detection fix)
 - Current implementation: Local changes present; push and deployment verification pending.
 
 ## Automated Verification
 
-- [x] Automated tests: 55 passed in the latest local run.
-- [ ] GitHub main branch contains the latest local changes.
+- [x] Automated tests: 85 passed in the latest local run.
+- [x] GitHub main contains the login conflict fix (10e15d4).
+- [ ] Remaining local Round 2 changes reviewed and pushed.
 - [ ] Cloud app updated with the latest implementation.
-- [ ] Cloud app HTTP reachability verified.
+- [x] Cloud endpoint responded with HTTP 303 redirect to login.
+- [ ] Authenticated cloud app access and feature verification.
 - [x] README updated to reflect current features and project structure.
-- [ ] Final Git diff check after documentation updates.
+- [x] Final Git diff check after documentation updates.
 
 ## Features
 
@@ -23,7 +25,9 @@
 - [x] Confirmed, unclear and missing classification.
 - [x] Supported requirement conflict detection.
 - [x] Evidence traceability.
-- [x] Client clarification questions.
+- [x] Prioritized client clarification questions.
+- [x] Duplicate clarification question reduction.
+- [x] Separate Missing and Needs Client Clarification statuses.
 - [x] Editable project brief.
 - [x] Suggested project deliverables checklist.
 - [x] JSON export.
@@ -40,16 +44,16 @@
 - [x] Page counts.
 - [x] Technology choices.
 
-## Manual Verification — Pending
+## Manual Verification — Completed Locally
 
 - [ ] Open the live app in an incognito/private browser.
-- [ ] Submit the standard student website test request.
-- [ ] Verify confirmed requirements.
-- [ ] Verify missing Login Requirement.
-- [ ] Verify evidence traceability.
-- [ ] Verify detected conflicts using contradictory input.
-- [ ] Verify editable brief and Markdown preview.
-- [ ] Verify JSON and Markdown downloads.
+- [x] Submit the standard student website test request.
+- [x] Verify confirmed requirements.
+- [x] Verify missing and clarification status separation.
+- [x] Verify evidence traceability.
+- [x] Verify detected conflicts using contradictory input.
+- [x] Verify editable brief and Markdown preview.
+- [x] Verify JSON and Markdown downloads.
 
 ## Submission Documentation — Pending
 
@@ -64,4 +68,4 @@
 
 A successful HTTP response only confirms that the Cloud app is reachable. It does not independently verify every application feature.
 
-The latest automated test result is based on the local code. Cloud deployment and manual UI verification remain separate tasks.
+The latest automated test result is based on the local code (85 passed). The login conflict fix is pushed to GitHub main. Other local changes remain uncommitted. The Cloud endpoint returned HTTP 303 and redirected to login; authenticated application functionality and deployment of the latest commit are not yet verified.

@@ -75,7 +75,13 @@ if "brief_result" in st.session_state:
             for item in result["missing"]:
                 st.write("—", item)
         else:
-            st.info("No missing fields detected.")
+            st.info("No genuinely missing fields.")
+
+    needs_clarification = result.get("needs_clarification", [])
+    if needs_clarification:
+        st.warning("NEEDS CLIENT CLARIFICATION")
+        for item in needs_clarification:
+            st.write("⚠", item)
 
     st.divider()
     st.header("Structured Project Requirements")
@@ -115,7 +121,22 @@ if "brief_result" in st.session_state:
     st.divider()
     st.header("Client Clarification Questions")
 
-    if result["questions"]:
+    prioritized_questions = result.get("prioritized_questions", [])
+
+    if prioritized_questions:
+        for index, item in enumerate(prioritized_questions, 1):
+            priority = item["priority"]
+            question = item["question"]
+
+            if priority == "High":
+                st.error(f"High Priority | {index}. {question}")
+            elif priority == "Medium":
+                st.warning(f"Medium Priority | {index}. {question}")
+            else:
+                st.info(f"Low Priority | {index}. {question}")
+
+            st.caption(item.get("reason", "Client clarification required."))
+    elif result.get("questions"):
         for index, question in enumerate(result["questions"], 1):
             st.write(f"{index}. {question}")
     else:
@@ -208,21 +229,33 @@ if "brief_result" in st.session_state:
     st.header("Export Project Brief")
 
     st.subheader("Markdown Preview")
-    st.caption("Use the copy icon on the code preview to copy the complete brief.")
+    st.caption(
+        "Use the copy icon on the preview to copy the complete project brief."
+    )
     st.code(markdown_brief, language="markdown")
 
-    st.download_button(
-        "Download Analysis as JSON",
-        data=build_json_export(result),
-        file_name="briefready_analysis.json",
-        mime="application/json",
-    )
+    json_export = build_json_export(result)
 
-    st.download_button(
-        "Download Project Brief as Markdown",
-        data=markdown_brief,
-        file_name="briefready_project_brief.md",
-        mime="text/markdown",
-    )
+    export_col1, export_col2 = st.columns(2)
+
+    with export_col1:
+        st.download_button(
+            "Download Analysis as JSON",
+            data=json_export,
+            file_name="briefready_analysis.json",
+            mime="application/json",
+            key="download_briefready_json",
+            use_container_width=True,
+        )
+
+    with export_col2:
+        st.download_button(
+            "Download Project Brief as Markdown",
+            data=markdown_brief,
+            file_name="briefready_project_brief.md",
+            mime="text/markdown",
+            key="download_briefready_markdown",
+            use_container_width=True,
+        )
 
 st.caption("BriefReady | Rule-based project brief analysis")

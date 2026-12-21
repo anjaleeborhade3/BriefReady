@@ -1,6 +1,6 @@
 from .classifier import classify_request
 from .evidence import build_evidence
-from .questions import generate_questions
+from .questions import (generate_questions, generate_prioritized_questions)
 from .deliverables import generate_deliverables
 from .brief import build_project_brief
 
@@ -26,11 +26,15 @@ def analyze_request(request):
         "confirmed": classification["confirmed"],
         "unclear": classification["unclear"],
         "missing": classification["missing"],
+        "needs_clarification": classification["needs_clarification"],
         "project_type": classification["project_type"],
         "features": classification["features"],
         "evidence": build_evidence(classification, conflicts),
         "conflicts": conflicts,
         "questions": generate_questions(classification, conflicts),
+        "prioritized_questions": generate_prioritized_questions(
+            classification, conflicts
+        ),
         "deliverables": [
             {"name": item, "completed": False}
             for item in deliverables

@@ -8,7 +8,7 @@ def test_different_budgets_are_conflict():
         "Build a website. Budget is ₹20,000. Budget is ₹30,000."
     )
     assert any(c["topic"] == "Budget" for c in result["conflicts"])
-    assert "Budget" in result["missing"]
+    assert "Budget" in result["needs_clarification"]
 
 
 def test_different_deadlines_are_conflict():
@@ -17,7 +17,7 @@ def test_different_deadlines_are_conflict():
         "Deadline is 30 December 2026."
     )
     assert any(c["topic"] == "Deadline" for c in result["conflicts"])
-    assert "Deadline" in result["missing"]
+    assert "Deadline" in result["needs_clarification"]
 
 
 def test_different_page_counts_are_conflict():
@@ -25,7 +25,7 @@ def test_different_page_counts_are_conflict():
         "Build a website. It should have 5 pages. It should have 8 pages."
     )
     assert any(c["topic"] == "Page Count" for c in result["conflicts"])
-    assert "Page Count" in result["missing"]
+    assert "Page Count" in result["needs_clarification"]
 
 
 def test_different_technology_choices_are_conflict():
@@ -33,7 +33,7 @@ def test_different_technology_choices_are_conflict():
         "Build a website. Use Python. Use React."
     )
     assert any(c["topic"] == "Technology" for c in result["conflicts"])
-    assert "Technology" in result["missing"]
+    assert "Technology" in result["needs_clarification"]
 
 
 def test_same_budget_repeated_is_not_conflict():

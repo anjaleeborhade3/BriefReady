@@ -90,6 +90,9 @@ def build_project_brief(classification, original_request):
         "technology": "Needs clarification" if "Technology" in conflicts else (technology_match.group(0) if technology_match else ""),
         "login_requirement": login,
         "features": ", ".join(classification.get("features", [])),
+        "needs_clarification": ", ".join(
+            classification.get("needs_clarification", [])
+        ),
     }
 
 
@@ -117,6 +120,14 @@ def render_markdown_brief(brief, deliverables):
     for label, key in fields:
         value = brief.get(key, "")
         lines.append(f"- **{label}:** {value or 'Not specified'}")
+
+    clarification = brief.get("needs_clarification", "")
+    if clarification:
+        lines.extend([
+            "",
+            "## Needs Client Clarification",
+            *[f"- {item.strip()}" for item in clarification.split(",") if item.strip()],
+        ])
 
     lines.extend(["", "## Deliverables"])
 

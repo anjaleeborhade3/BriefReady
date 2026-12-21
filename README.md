@@ -8,7 +8,8 @@ BriefReady is a Python-based, rule-driven project requirement analysis tool. It 
 
 - Project type identification.
 - Requirement and feature detection.
-- Confirmed, unclear and missing information classification.
+- Confirmed, unclear and genuinely missing information classification.
+- Separate Needs Client Clarification status for conflicting fields.
 - Conflict detection for:
   - Login requirements.
   - Payment requirements.
@@ -18,7 +19,8 @@ BriefReady is a Python-based, rule-driven project requirement analysis tool. It 
   - Different page counts.
   - Different technology choices.
 - Conflict-aware evidence traceability.
-- Client clarification questions.
+- Prioritized client clarification questions.
+- Duplicate clarification question reduction.
 - Project-specific suggested deliverables checklist.
 - Editable structured project brief.
 - JSON analysis export.
@@ -65,7 +67,9 @@ BriefReady is a Python-based, rule-driven project requirement analysis tool. It 
     ├── tests/
     │   ├── test_backend.py
     │   ├── test_edge_cases.py
-    │   └── test_round2_improvements.py
+    │   ├── test_round2_improvements.py
+    │   ├── test_classification_status.py
+    │   └── test_quality_improvements.py
     ├── backups/
     ├── requirements.txt
     └── README.md
@@ -74,13 +78,14 @@ BriefReady is a Python-based, rule-driven project requirement analysis tool. It 
 
 1. Accepts a client's project request.
 2. Extracts relevant statements and identifies the project type.
-3. Classifies information as confirmed, unclear or missing.
-4. Detects supported contradictory requirements.
-5. Excludes conflicting statements from confirmed requirements.
-6. Preserves evidence to support requirement classification.
-7. Generates client clarification questions.
-8. Creates an editable project brief and suggested deliverables checklist.
-9. Exports analysis as JSON and the brief as Markdown.
+3. Classifies information as confirmed, unclear or genuinely missing.
+4. Separately identifies fields that need client clarification.
+5. Detects supported contradictory requirements.
+6. Excludes conflicting statements from confirmed requirements.
+7. Preserves evidence to support requirement classification.
+8. Generates prioritized client clarification questions.
+9. Creates an editable project brief and suggested deliverables checklist.
+10. Exports analysis as JSON and the project brief as Markdown.
 
 ## Limitations
 

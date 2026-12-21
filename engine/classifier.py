@@ -168,7 +168,11 @@ def classify_request(request):
                 if item["feature"] != feature
             ]
 
-    if not _has_budget(request) or "Budget" in conflicting_topics:
+    needs_clarification = list(dict.fromkeys(
+        item["topic"] for item in conflicts
+    ))
+
+    if not _has_budget(request) and "Budget" not in conflicting_topics:
         missing.append("Budget")
 
     if not re.search(
@@ -179,7 +183,7 @@ def classify_request(request):
     ):
         missing.append("Target Audience")
 
-    if not _has_exact_deadline(request) or "Deadline" in conflicting_topics:
+    if not _has_exact_deadline(request) and "Deadline" not in conflicting_topics:
         missing.append("Deadline")
 
     is_website = bool(re.search(
@@ -188,24 +192,25 @@ def classify_request(request):
         re.IGNORECASE,
     ))
 
-    if is_website and (
-        not re.search(r"\b\d+\s+pages?\b", request, re.IGNORECASE)
-        or "Page Count" in conflicting_topics
-    ):
+    if is_website and not re.search(
+        r"\b\d+\s+pages?\b", request, re.IGNORECASE
+    ) and "Page Count" not in conflicting_topics:
         missing.append("Page Count")
 
     if not re.search(
         r"\b(python|django|flask|react|angular|wordpress|streamlit)\b",
         request, re.IGNORECASE,
-    ) or "Technology" in conflicting_topics:
+    ) and "Technology" not in conflicting_topics:
         missing.append("Technology")
 
-    if not re.search(
+    login_mentioned = bool(re.search(
         r"\b(login\s+(?:is\s+)?(?:not\s+)?required|"
         r"no\s+login|requires?\s+login)\b",
         request,
         re.IGNORECASE,
-    ):
+    ))
+
+    if not login_mentioned and "Login" not in conflicting_topics:
         missing.append("Login Requirement")
 
     if not project_type:
@@ -215,6 +220,7 @@ def classify_request(request):
         "confirmed": confirmed,
         "unclear": unclear,
         "missing": missing,
+        "needs_clarification": needs_clarification,
         "project_type": project_type,
         "project_type_source": project_type_source,
         "features": features,

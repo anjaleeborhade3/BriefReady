@@ -1,5 +1,6 @@
-def generate_questions(classification, conflicts=None):
+def generate_prioritized_questions(classification, conflicts=None):
     questions = []
+    seen = set()
 
     question_map = {
         "Budget": "What is the approved project budget?",
@@ -14,11 +15,6 @@ def generate_questions(classification, conflicts=None):
         ),
     }
 
-    for field in classification.get("missing", []):
-        question = question_map.get(field)
-        if question and question not in questions:
-            questions.append(question)
-
     vague_questions = {
         "modern": "What does 'modern' mean for this project?",
         "simple": "Which parts should be simple?",
@@ -32,22 +28,99 @@ def generate_questions(classification, conflicts=None):
         "quickly": "What is the expected project timeline?",
     }
 
-    for term in classification.get("unclear", []):
-        if term in ("as soon as possible", "asap", "quickly"):
-            if "Deadline" in classification.get("missing", []):
-                continue
-
-        question = vague_questions.get(term)
-        if question and question not in questions:
-            questions.append(question)
+    conflict_topics = set()
 
     for conflict in conflicts or []:
-        topic = conflict.get("topic", "requirement")
+        topic = conflict.get("topic", "Requirement")
+        conflict_topics.add(topic)
+
         question = (
             f"The request contains conflicting statements about {topic}. "
             "Which requirement should be followed?"
         )
-        if question not in questions:
-            questions.append(question)
+
+        key = question.casefold()
+        if key not in seen:
+            questions.append({
+                "question": question,
+                "priority": "High",
+                "topic": topic,
+                "reason": "Conflicting requirements need client confirmation.",
+            })
+            seen.add(key)
+
+    field_topic_map = {
+        "Login Requirement": "Login",
+    }
+
+    for field in classification.get("missing", []):
+        topic = field_topic_map.get(field, field)
+
+        if topic in conflict_topics:
+            continue
+
+        question = question_map.get(field)
+        if not question:
+            continue
+
+        key = question.casefold()
+        if key in seen:
+            continue
+
+        priority = (
+            "High"
+            if field in {
+                "Budget", "Deadline", "Technology",
+                "Page Count", "Project Type",
+            }
+            else "Medium"
+        )
+
+        questions.append({
+            "question": question,
+            "priority": priority,
+            "topic": field,
+            "reason": "Important project information is not confirmed.",
+        })
+        seen.add(key)
+
+    for term in classification.get("unclear", []):
+        question = vague_questions.get(str(term).lower())
+        if not question:
+            continue
+
+        if str(term).lower() in {
+            "as soon as possible", "asap", "quickly"
+        } and (
+            "Deadline" in classification.get("missing", [])
+            or "Deadline" in conflict_topics
+        ):
+            continue
+
+        key = question.casefold()
+        if key in seen:
+            continue
+
+        questions.append({
+            "question": question,
+            "priority": "Medium",
+            "topic": "Ambiguous wording",
+            "reason": "The client's wording needs a clearer explanation.",
+        })
+        seen.add(key)
+
+    priority_order = {"High": 0, "Medium": 1, "Low": 2}
+    questions.sort(
+        key=lambda item: priority_order[item["priority"]]
+    )
 
     return questions
+
+
+def generate_questions(classification, conflicts=None):
+    return [
+        item["question"]
+        for item in generate_prioritized_questions(
+            classification, conflicts
+        )
+    ]
