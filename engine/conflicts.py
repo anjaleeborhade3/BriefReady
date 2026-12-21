@@ -37,8 +37,10 @@ def detect_conflicts(request):
     rules = [
         (
             "Login",
-            r"\blogin\s+(?:is\s+)?required\b|\brequires?\s+login\b",
-            r"\blogin\s+is\s+not\s+required\b|"
+            r"\blogin\s+(?:is\s+)?required\b|"
+            r"\brequires?\s+login\b|"
+            r"\b(?:should|must|can)\s+be\s+able\s+to\s+log\s+in\b",
+            r"\blogin\s+(?:functionality\s+)?(?:is\s+)?not\s+required\b|"
             r"\blogin\s+not\s+required\b|"
             r"\bno\s+login\b|"
             r"\blogin\s+is\s+not\s+needed\b",
