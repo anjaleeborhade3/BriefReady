@@ -21,9 +21,10 @@ def build_project_brief(classification, original_request):
     )
 
     audience_match = re.search(
-        r"\b(?:for|targeting)\s+"
-        r"(?P<audience>(?:college\s+)?"
-        r"(?:students|customers|users|children|businesses))\b",
+        r"\b(?:for|targeting|target\s+audience\s+is)\s+"
+        r"(?P<audience>(?:college\s+|school\s+)?"
+        r"(?:students|customers|users|children|businesses|"
+        r"teachers|employees|developers|beginners))\b",
         text,
         re.IGNORECASE
     )
@@ -55,18 +56,32 @@ def build_project_brief(classification, original_request):
     )
 
     login_not_required = bool(re.search(
-        r"\b(?:login|log in)\s+(?:is\s+)?not\s+required\b|"
-        r"\bno\s+login(?:\s+is)?\s+(?:required|needed)\b|"
-        r"\b(?:do|does)\s+not\s+require\s+login\b",
+        r"\b(?:cannot|can't|can not|unable to|not able to)\s+"
+        r"(?:log[ -]?in|sign[ -]?in|login)\b|"
+        r"\b(?:login|log[ -]?in|sign[ -]?in|authentication)\s+"
+        r"(?:is\s+)?not\s+(?:required|needed)\b|"
+        r"\bno\s+(?:login|sign[ -]?in|authentication)\b|"
+        r"\b(?:do|does)\s+not\s+require\s+"
+        r"(?:login|sign[ -]?in|authentication)\b|"
+        r"\bwithout\s+(?:login|sign[ -]?in)\b",
         text,
         re.IGNORECASE,
     ))
+
+    login_required = (
+        "User Login" in classification.get("features", [])
+        or bool(re.search(
+            r"\b(?:sign[ -]?in|log[ -]?in|authentication)\b",
+            text,
+            re.IGNORECASE,
+        ))
+    )
 
     if login_conflict:
         login = "Needs clarification"
     elif login_not_required:
         login = "Not required"
-    elif "User Login" in classification.get("features", []):
+    elif login_required:
         login = "Required"
     else:
         login = "Not specified"
