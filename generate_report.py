@@ -31,6 +31,7 @@ def local_ref(ref):
         ["git", "rev-parse", "--short=12", "--verify", ref], cwd=ROOT, text=True
     ).strip()
 
+HEAD_FULL = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
 HEAD_REF = local_ref("HEAD")
 TRACKING_REF = local_ref("refs/remotes/origin/main")
 
@@ -403,7 +404,7 @@ table([
     ["Git diff whitespace check", "Clean"],
     ["Interface and exports", "Covered by local automated tests"],
     ["Local Git references", f"HEAD: {HEAD_REF}; cached origin/main: {TRACKING_REF}"],
-    ["Cloud deployment", "Live behavior requires separate verification."],
+    ["Cloud deployment", "Live workflows and exports verified after reboot."],
 ])
 P(
     "Commit references describe the local checkout and its cached remote-tracking reference. "
@@ -876,7 +877,8 @@ bullet("The current engine is rule-based and depends on the patterns and categor
 bullet("Conflict detection covers selected fields rather than every possible contradiction.")
 bullet("Complex context, implied meaning and domain-specific language may require additional rules or a more advanced language-processing approach.")
 bullet("The current implementation uses Streamlit instead of the originally proposed separate frontend and API architecture.")
-bullet(f"Local HEAD: {HEAD_REF}; cached origin/main: {TRACKING_REF}. Verify remote state and live functionality separately.")
+bullet(f"Application commit: {HEAD_FULL}. Local origin/main reference: {TRACKING_REF}.")
+bullet("After reboot on 28 December 2026, the public app loaded. A sample brief, conflict decisions, navigation, edits, checklist and downloaded JSON, Markdown and PDF were verified. Live exports matched local results.")
 P(
     "Future work can focus on expanding rule coverage, improving extraction "
     "accuracy, expanding existing templates with more categories, strengthening validation, and "
