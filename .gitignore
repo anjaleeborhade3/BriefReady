@@ -4,3 +4,18 @@ __pycache__/
 .pytest_cache/
 *.py[cod]
 .streamlit/secrets.toml
+
+# Local development backup files
+*.bak
+*.backup
+*.backup-*
+*.before-*
+*.pre-*
+*.round3-backup
+*.conflict-fix-*
+*.template-login-fix-backup
+*.spacing-backup
+*.step1b-backup
+
+# Remaining Round 3 backup files
+*.round3-conflict-backup
