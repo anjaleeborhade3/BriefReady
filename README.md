@@ -12,12 +12,14 @@ BriefReady is a Python-based, rule-driven project requirement analysis tool. It 
 - Separate client-clarification status for conflicting fields.
 - Conflict-aware evidence traceability.
 - Prioritized clarification questions with duplicate reduction.
-- Project-specific suggested deliverables checklist.
+- Project-specific suggested deliverables checklist with completion-status tracking.
 - Editable structured project brief.
-- Reusable project templates.
-- PDF project report generation.
-- JSON analysis export.
-- Markdown project brief export and preview.
+- User-controlled conflict-resolution workflow for detected requirement conflicts.
+- Preservation of deliverables completion status across supported navigation and conflict-resolution interactions.
+- Three reusable starter templates: Website, E-commerce Website and Mobile Application.
+- PDF project report generation with deliverables completion status.
+- JSON analysis export with deliverables completion status.
+- Markdown project brief export and preview with completion-status information.
 - Streamlit interactive interface.
 
 ## Technology Stack
@@ -84,7 +86,6 @@ BriefReady is a Python-based, rule-driven project requirement analysis tool. It 
     │   ├── 06_clarification_questions.png
     │   ├── 07_evidence_traceability.png
     │   └── 08_conflict_detection.png
-    ├── BriefReady_Round2_Project_Report.pdf
     ├── PHASE2_FINAL_CHECKLIST.md
     ├── generate_report.py
     ├── requirements.txt
@@ -101,7 +102,10 @@ BriefReady is a Python-based, rule-driven project requirement analysis tool. It 
 7. Preserves evidence to support requirement classification.
 8. Generates prioritized client clarification questions.
 9. Creates an editable project brief and suggested deliverables checklist.
-10. Generates PDF, JSON and Markdown outputs.
+10. Allows users to review and resolve detected conflicts through a controlled resolution workflow.
+11. Maintains deliverables completion status across supported navigation and conflict-resolution interactions.
+12. Supports reusable starter templates for Website, E-commerce Website and Mobile Application projects.
+13. Generates PDF, JSON and Markdown outputs while preserving deliverables completion-status information.
 
 ## Limitations
 
@@ -113,7 +117,7 @@ BriefReady is a Python-based, rule-driven project requirement analysis tool. It 
 
 ## Verification
 
-The project test suite was verified with **128 passing tests** during the final audit on 27 December 2026. Compilation and Streamlit startup checks also passed during that audit.
+The project test suite was verified with **128 passing tests** during the final audit on 28 December 2026. Compilation and Streamlit startup checks also passed during that audit.
 
 ## Author
 
