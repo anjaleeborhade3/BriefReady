@@ -3,57 +3,11 @@ import logging
 
 import streamlit as st
 
-from engine.backend import analyze_request, apply_conflict_resolutions
+from engine.backend import analyze_request
 from engine.templates import get_template_names, get_template_request
 from engine.pdf_export import build_pdf_report
 from engine.exports import build_json_export, build_markdown_export
-from engine.state import sync_deliverables_from_session, preserve_deliverable_statuses
-
-
-
-def _apply_resolutions_preserving_edits(base_result, selections):
-    """Apply conflict decisions without losing saved user edits or checklist status."""
-    current = st.session_state.get("brief_result", {})
-    generation = st.session_state.get("conflict_generation", 0)
-
-    if isinstance(current, dict):
-        current = sync_deliverables_from_session(
-            current, st.session_state, generation
-        )
-
-    updated = apply_conflict_resolutions(base_result, selections)
-
-    if isinstance(current, dict):
-        if st.session_state.get("brief_draft_edited", False):
-            updated["project_brief"] = copy.deepcopy(
-                current.get("project_brief", {})
-            )
-
-        updated = preserve_deliverable_statuses(updated, current)
-
-    return updated
-
-
-def _sync_conflict_resolution_state():
-    """Synchronize conflict widget choices with the current analysis."""
-    base_result = st.session_state.get("conflict_base_result")
-    if base_result is None:
-        return
-
-    generation = st.session_state.get("conflict_generation", 0)
-    selections = {}
-
-    for index, conflict in enumerate(base_result.get("conflicts", [])):
-        key = f"conflict_resolution_{generation}_{index}"
-        selected = st.session_state.get(key, "Unresolved")
-        if selected in conflict.get("statements", []):
-            selections[conflict["topic"]] = selected
-
-    st.session_state["brief_result"] = (
-        _apply_resolutions_preserving_edits(base_result, selections)
-    )
-    st.session_state["conflict_resolutions"] = selections
-
+from engine.state import sync_workspace_state
 
 
 
@@ -410,37 +364,8 @@ if "brief_result" not in st.session_state:
     )
     st.stop()
 
-result = st.session_state["brief_result"]
+result = sync_workspace_state(st.session_state)
 generation = st.session_state.get("conflict_generation", 0)
-
-# Always read the latest checklist values, even on other pages.
-result = sync_deliverables_from_session(
-    result, st.session_state, generation
-)
-st.session_state["brief_result"] = result
-
-selected_resolutions = {}
-
-for index, conflict in enumerate(result.get("conflicts", [])):
-    widget_key = f"conflict_resolution_{generation}_{index}"
-    selection = st.session_state.get(widget_key, "Unresolved")
-
-    if selection in conflict.get("statements", []):
-        selected_resolutions[conflict["topic"]] = selection
-
-previous_resolutions = st.session_state.get("conflict_resolutions", {})
-
-if selected_resolutions != previous_resolutions:
-    base_result = st.session_state.get("conflict_base_result")
-    if base_result is not None:
-        result = _apply_resolutions_preserving_edits(
-            base_result,
-            selected_resolutions,
-        )
-        st.session_state["brief_result"] = result
-        st.session_state["conflict_resolutions"] = (
-            selected_resolutions
-        )
 
 # ---------- WORKSPACE ----------
 
@@ -580,9 +505,11 @@ elif page == "Analysis":
             statements = conflict.get("statements", [])
             widget_key = f"conflict_resolution_{generation}_{index}"
 
-            current_selection = st.session_state.get(
-                widget_key, "Unresolved"
-            )
+            if widget_key not in st.session_state:
+                st.session_state[widget_key] = st.session_state.get(
+                    "conflict_resolutions", {}
+                ).get(topic, "Unresolved")
+            current_selection = st.session_state[widget_key]
 
             if current_selection in statements:
                 status = "Resolved"
@@ -601,18 +528,10 @@ elif page == "Analysis":
                     st.write("•", statement)
 
                 options = ["Unresolved", "Ask client"] + statements
-                current_index = (
-                    options.index(current_selection)
-                    if current_selection in options
-                    else 0
-                )
-
                 st.selectbox(
                     f"Decision for {topic}",
                     options,
-                    index=current_index,
                     key=widget_key,
-                    on_change=_sync_conflict_resolution_state,
                 )
     else:
         st.success("No supported conflicts detected.")

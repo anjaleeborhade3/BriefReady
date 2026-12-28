@@ -1,4 +1,6 @@
 from pathlib import Path
+import argparse
+import subprocess
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
@@ -16,7 +18,21 @@ from PIL import Image as PILImage
 
 ROOT = Path(__file__).resolve().parent
 SCREENSHOTS = ROOT / "screenshots"
-OUTPUT = ROOT / "BriefReady_Round2_Project_Report.pdf"
+parser = argparse.ArgumentParser(description="Generate a new Round 3 report candidate.")
+parser.add_argument("--output", type=Path, required=True, help="New PDF path; existing files are never overwritten")
+parser.add_argument("--test-count", type=int, required=True, help="Passed tests in the recorded local run")
+args = parser.parse_args()
+OUTPUT = args.output.resolve()
+if OUTPUT.suffix.lower() != ".pdf" or OUTPUT.exists() or args.test_count < 1:
+    parser.error("Provide a new .pdf path and a positive passed-test count.")
+
+def local_ref(ref):
+    return subprocess.check_output(
+        ["git", "rev-parse", "--short=12", "--verify", ref], cwd=ROOT, text=True
+    ).strip()
+
+HEAD_REF = local_ref("HEAD")
+TRACKING_REF = local_ref("refs/remotes/origin/main")
 
 font_regular = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
 font_bold = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
@@ -111,7 +127,7 @@ def footer(canvas, doc):
     canvas.line(2*cm, 1.55*cm, w-2*cm, 1.55*cm)
     canvas.setFont("DejaVu", 7)
     canvas.setFillColor(colors.HexColor("#64748B"))
-    canvas.drawString(2*cm, 1.15*cm, "BriefReady | Round 2 Project Report")
+    canvas.drawString(2*cm, 1.15*cm, "BriefReady | Round 3 Project Progress Report")
     canvas.drawRightString(w-2*cm, 1.15*cm, f"Page {doc.page}")
     canvas.restoreState()
 
@@ -120,16 +136,18 @@ story.append(Spacer(1, 3.2*cm))
 P("BRIEFREADY", "CoverTitle")
 P("Turn vague project requests into structured project briefs.", "CoverSub")
 story.append(Spacer(1, 1.4*cm))
-P("ROUND 2 PROJECT REPORT", "CoverSub")
+P("ROUND 3 PROJECT PROGRESS REPORT", "CoverSub")
 story.append(Spacer(1, 1.1*cm))
 P("<b>CodeWarriors India 2026</b>", "CoverSub")
 story.append(Spacer(1, 2.2*cm))
 P("A Python-based, rule-driven project requirement analysis tool", "CoverSub")
 story.append(Spacer(1, 2.5*cm))
 P("Prepared by: Anjali Borhade", "CoverSub")
+P("Team: TrioCodeWarriors", "CoverSub")
+P("Members: Anjali Jitendra Borhade | Harshada Hanumant Shinde | Anjali Vitthal Sapkal", "CoverSub")
 P("Project Repository: github.com/anjaleeborhade3/BriefReady", "CoverSub")
 P("Application: briefready-anjali.streamlit.app", "CoverSub")
-P("Report date: 20 December 2026", "CoverSub")
+P("Report date: 28 December 2026", "CoverSub")
 story.append(PageBreak())
 
 # Contents
@@ -137,7 +155,7 @@ H("Contents")
 contents = [
     "1. Project Overview",
     "2. Problem Statement",
-    "3. Proposed Solution",
+    "3. Implemented Solution",
     "4. End-to-End Workflow",
     "5. Implemented Features",
     "6. Technology Stack",
@@ -155,7 +173,7 @@ contents = [
     "10.8 Sample Case Study and Expected Decisions",
     "11. Application Screenshots",
     "12. Installation and Execution Guide",
-    "13. Proposed Round 3 Improvements",
+    "13. Implemented Round 3 Improvements and Remaining Work",
     "14. Current Limitations and Future Scope",
     "15. Conclusion",
 ]
@@ -184,7 +202,14 @@ table([
     ["Implementation", "Python rule-based engine and Streamlit UI"],
     ["Input", "Natural-language project request"],
     ["Output", "Requirement analysis, clarification questions and project brief"],
-    ["Testing", "85 automated tests passed in the latest local run"],
+    ["Testing", f"{args.test_count} automated tests passed in the recorded local run"],
+])
+SH("Project Team")
+table([
+    ["Team Member", "Primary Responsibility"],
+    ["Anjali Jitendra Borhade", "Team Lead, backend logic, planning and integration."],
+    ["Harshada Hanumant Shinde", "Frontend and user-interface development."],
+    ["Anjali Vitthal Sapkal", "Testing, verification and documentation."],
 ])
 
 # 2
@@ -207,7 +232,7 @@ bullet("Conflicting values that need client confirmation.")
 bullet("Questions that should be resolved before project planning.")
 
 # 3
-H("3. Proposed Solution")
+H("3. Implemented Solution")
 P(
     "BriefReady accepts a client's project request and processes it through "
     "a collection of focused Python modules. It detects project details and "
@@ -216,7 +241,7 @@ P(
 )
 P(
     "The user can review and edit the generated project brief. The analysis "
-    "and brief can also be exported in JSON and Markdown formats. The current "
+    "and brief can also be exported in PDF, JSON and Markdown formats. The current "
     "system is rule-driven; it does not claim to use an external AI model."
 )
 
@@ -247,7 +272,10 @@ features = [
     ("Question prioritisation", "Highlights important questions and reduces duplicate questions."),
     ("Suggested deliverables", "Provides a checklist of relevant project deliverables."),
     ("Editable project brief", "Allows the generated brief to be reviewed and edited."),
-    ("Export options", "Supports JSON analysis export and Markdown brief export."),
+    ("Export options", "Supports PDF project report, JSON analysis and Markdown brief exports."),
+    ("Reusable project templates", "Provides Website, E-commerce Website and Mobile Application starter templates."),
+    ("Conflict resolution", "Allows users to resolve detected conflicts through explicit decisions."),
+    ("State synchronization", "Synchronizes deliverable checklist state across page navigation and conflict resolution."),
     ("Streamlit interface", "Provides the user-facing interface for entering and reviewing requests."),
 ]
 for name, desc in features:
@@ -263,6 +291,8 @@ table([
     ["Pytest", "Automated testing"],
     ["JSON", "Structured analysis export"],
     ["Markdown", "Readable project brief export"],
+    ["ReportLab", "PDF project report generation"],
+    ["PDF", "Downloadable project analysis report"],
     ["Git and GitHub", "Source code version control and repository hosting"],
 ])
 P(
@@ -289,7 +319,7 @@ Backend Orchestration (engine/backend.py)
   +--> Clarification Questions
   +--> Deliverables
   +--> Project Brief Generator
-  +--> JSON / Markdown Exports
+  +--> PDF / JSON / Markdown Exports
   |
   v
 Analysis Results and Editable Brief"""
@@ -307,6 +337,7 @@ table([
     ["engine/deliverables.py", "Suggests project deliverables."],
     ["engine/brief.py", "Builds the structured project brief."],
     ["engine/exports.py", "Builds JSON and Markdown exports."],
+    ["engine/pdf_export.py", "Generates downloadable PDF project reports using ReportLab."],
 ])
 
 # 8
@@ -348,7 +379,7 @@ table([
     ["Clarification questions", "Implemented with prioritisation and duplicate reduction."],
     ["Deliverables checklist", "Implemented."],
     ["Editable draft brief", "Implemented in the Streamlit interface."],
-    ["Copy/export workflow", "JSON and Markdown export implemented."],
+    ["Copy/export workflow", "PDF, JSON and Markdown export implemented."],
 ])
 P(
     "<b>Architecture change:</b> The initial plan proposed an HTML/CSS/JavaScript "
@@ -362,24 +393,21 @@ P(
 H("10. Testing and Verification")
 P(
     "Automated tests were executed locally using pytest. The latest recorded "
-    "test run completed with 85 passed tests. A Git whitespace and patch "
+    f"test run completed with {args.test_count} passed tests. A Git whitespace and patch "
     "validation check using git diff --check also completed without reported "
     "issues."
 )
 table([
     ["Verification area", "Recorded status"],
-    ["Automated test suite", "85 passed"],
+    ["Automated test suite", f"{args.test_count} passed"],
     ["Git diff whitespace check", "Clean"],
-    ["Local interface", "Manually verified"],
-    ["JSON export", "Manually verified"],
-    ["Markdown export", "Manually verified"],
-    ["GitHub synchronisation", "Verified: commit 10e15d4 is pushed to main"],
-    ["Cloud deployment", "Pending final verification"],
+    ["Interface and exports", "Covered by local automated tests"],
+    ["Local Git references", f"HEAD: {HEAD_REF}; cached origin/main: {TRACKING_REF}"],
+    ["Cloud deployment", "Live behavior requires separate verification."],
 ])
 P(
-    "The test result represents the latest local test run. GitHub main "
-    "synchronisation is verified at commit 10e15d4. Cloud deployment and "
-    "authenticated live application functionality remain pending verification."
+    "Commit references describe the local checkout and its cached remote-tracking reference. "
+    "These references alone do not establish the current remote state or the deployed version."
 )
 
 
@@ -428,7 +456,7 @@ bullet("Mobile application requests should not automatically be treated as websi
 bullet("JSON exports should preserve the original request and analysis structure.")
 bullet("Markdown exports should contain project details and deliverable checkboxes.")
 P(
-    "The latest recorded local test execution completed with 85 passed tests. "
+    f"The recorded local test execution completed with {args.test_count} passed tests. "
     "This is a test execution result and should not be interpreted as a "
     "measured code-coverage percentage or proof that every possible natural "
     "language expression is supported."
@@ -648,8 +676,18 @@ P(
     "validation helps avoid generating a brief from an incomplete or "
     "incorrectly structured result."
 )
+SH("PDF export")
+P(
+    "The PDF export module generates a downloadable project report "
+    "containing the analysis, conflicts, evidence, clarification "
+    "questions, edited project brief and suggested deliverables. "
+    "Completed/Pending deliverable status is included in the report. "
+    "PDF generation is implemented in engine/pdf_export.py using "
+    "ReportLab."
+)
 table([
     ["Export format", "Main use"],
+    ["PDF", "Downloadable project report and deliverable status."],
     ["JSON", "Structured machine-readable analysis data."],
     ["Markdown", "Readable project brief and deliverables checklist."],
 ])
@@ -672,6 +710,7 @@ table([
     ["engine/deliverables.py", "Builds a baseline and project-specific suggested deliverables list."],
     ["engine/brief.py", "Builds the structured brief and renders it as Markdown."],
     ["engine/exports.py", "Validates and serialises JSON and Markdown export data."],
+    ["engine/pdf_export.py", "Generates PDF reports from analysis results, edited brief values and deliverable statuses."],
     ["app.py", "Provides the Streamlit interface for entering requests and reviewing analysis results."],
 ])
 SH("Backend orchestration")
@@ -698,15 +737,15 @@ P(
     "sentence variation will be recognised."
 )
 P("<b>Sample client request:</b>")
-story.append(Preformatted(
+P(
     "Build a website for students. "
     "The website should allow students to browse courses and access study materials. "
     "Budget is ₹20,000. Budget is ₹30,000. "
     "Deadline is 25 December 2026. "
     "The website should have 5 pages. "
-    "Login is required. Login is not required.",
-    styles["CodeCustom"]
-))
+    "Login is required. Login is not required. "
+    "Use Python or PHP for the backend."
+)
 SH("Analysis interpretation")
 table([
     ["Request detail", "Interpretation"],
@@ -717,6 +756,7 @@ table([
     ["Deadline 25 December 2026", "Explicit deadline information."],
     ["5 pages", "Page count information."],
     ["Login required and not required", "Login conflict; client confirmation required."],
+    ["Use Python or PHP", "Technology choice requires client clarification."],
 ])
 SH("Expected review decisions")
 bullet("The project team should confirm which budget amount is correct.")
@@ -799,34 +839,47 @@ P(
 )
 
 # 13
-H("13. Proposed Round 3 Improvements")
+H("13. Implemented Round 3 Improvements and Remaining Work")
 P(
-    "The following improvements are proposed as future development directions. "
-    "They are not represented as completed features in the current version."
+    "The following Round 3 improvements are implemented and covered by "
+    "the project's local automated tests. Remaining development directions "
+    "are listed separately and are not presented as completed."
 )
-SH("13.1 Advanced Requirement Understanding")
-bullet("Improve extraction of requirements expressed in varied sentence structures.")
-bullet("Support more requirement categories and contextual relationships.")
-bullet("Improve recognition of implied constraints and dependencies.")
-SH("13.2 Advanced Ambiguity and Conflict Detection")
-bullet("Expand conflict checks to additional project fields.")
-bullet("Improve handling of context-dependent and indirect contradictions.")
-bullet("Provide clearer explanations for why a field requires confirmation.")
-SH("13.3 Reusable Project Templates")
-bullet("Introduce templates for common project categories.")
-bullet("Allow users to reuse standard requirement and deliverable structures.")
-bullet("Make generated briefs more consistent across similar projects.")
 
+SH("13.1 Reusable Project Templates")
+bullet("Website starter template.")
+bullet("E-commerce Website starter template.")
+bullet("Mobile Application starter template.")
+bullet("Template selection and unknown-template validation are covered by tests.")
+
+SH("13.2 Conflict Resolution and State Synchronization")
+bullet("Users can resolve detected conflicts through explicit decisions.")
+bullet("Selected decisions update the editable project brief.")
+bullet("Unresolved conflicts remain available for user confirmation.")
+bullet("Deliverable checkbox state is synchronized across page navigation.")
+bullet("Matching completed deliverable status is preserved during conflict resolution.")
+
+SH("13.3 PDF Export")
+bullet("The application generates a downloadable PDF project report.")
+bullet("The PDF includes analysis, conflicts, evidence, clarification questions, "
+       "the editable brief and suggested deliverables.")
+bullet("Edited brief values and Completed/Pending deliverable status are included.")
+
+SH("13.4 Remaining Round 3 Work")
+bullet("Expand requirement extraction for additional sentence structures and categories.")
+bullet("Extend conflict detection to more project fields and indirect contradictions.")
+bullet("Explore Hindi and Marathi language support; this is not claimed as implemented.")
+bullet("Improve contextual understanding while preserving evidence traceability.")
 # 14
 H("14. Current Limitations and Future Scope")
 bullet("The current engine is rule-based and depends on the patterns and categories implemented.")
 bullet("Conflict detection covers selected fields rather than every possible contradiction.")
 bullet("Complex context, implied meaning and domain-specific language may require additional rules or a more advanced language-processing approach.")
 bullet("The current implementation uses Streamlit instead of the originally proposed separate frontend and API architecture.")
-bullet("GitHub main synchronisation is verified at commit 10e15d4; cloud deployment and authenticated live testing remain pending.")
+bullet(f"Local HEAD: {HEAD_REF}; cached origin/main: {TRACKING_REF}. Verify remote state and live functionality separately.")
 P(
     "Future work can focus on expanding rule coverage, improving extraction "
-    "accuracy, adding reusable templates, strengthening validation, and "
+    "accuracy, expanding existing templates with more categories, strengthening validation, and "
     "evaluating an optional advanced language-processing layer."
 )
 
@@ -841,9 +894,9 @@ P(
 )
 P(
     "The project has a modular Python implementation, a Streamlit interface, "
-    "and a local automated test result of 85 passed tests. The proposed Round 3 "
+    f"and a local automated test result of {args.test_count} passed tests. The remaining Round 3 "
     "directions provide a path toward stronger requirement understanding, "
-    "more advanced ambiguity detection, and reusable project templates."
+    "more advanced ambiguity detection, and further expansion of the implemented project templates."
 )
 P(
     "<b>Project repository:</b> "
@@ -863,12 +916,14 @@ doc = SimpleDocTemplate(
     leftMargin=2*cm,
     topMargin=1.8*cm,
     bottomMargin=2*cm,
-    title="BriefReady - Round 2 Project Report",
+    title="BriefReady - Round 3 Project Progress Report",
     author="Anjali Borhade",
     subject="CodeWarriors India 2026",
 )
 
-doc.build(story, onFirstPage=footer, onLaterPages=footer)
+with OUTPUT.open("xb") as output_stream:
+    doc.filename = output_stream
+    doc.build(story, onFirstPage=footer, onLaterPages=footer)
 
 print("PDF CREATED SUCCESSFULLY")
 print(f"File: {OUTPUT}")

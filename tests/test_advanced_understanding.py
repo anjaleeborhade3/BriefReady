@@ -69,19 +69,22 @@ def test_beginners_are_recognized_as_target_audience():
 def test_users_cannot_log_in_is_not_detected_as_login():
     result = analyze_request("Build a website. Users cannot log in.")
     assert "User Login" not in result["features"]
-    assert result["project_brief"]["login_requirement"] == "Not required"
+    assert result["project_brief"]["login_requirement"] == "Not specified"
+    assert "Login Requirement" in result["missing"]
 
 
 def test_users_cant_sign_in_is_not_detected_as_login():
     result = analyze_request("Build a website. Users can't sign in.")
     assert "User Login" not in result["features"]
-    assert result["project_brief"]["login_requirement"] == "Not required"
+    assert result["project_brief"]["login_requirement"] == "Not specified"
+    assert "Login Requirement" in result["missing"]
 
 
 def test_users_unable_to_log_in_is_not_detected_as_login():
     result = analyze_request("Build a website. Users are unable to log in.")
     assert "User Login" not in result["features"]
-    assert result["project_brief"]["login_requirement"] == "Not required"
+    assert result["project_brief"]["login_requirement"] == "Not specified"
+    assert "Login Requirement" in result["missing"]
 
 
 def test_audience_sentences_are_extracted_for_all_supported_groups():
@@ -146,3 +149,18 @@ def test_clarification_sentence_does_not_count_as_requirements():
     assert "Target Audience" in result["missing"]
     assert "Login Requirement" in result["missing"]
     assert result["features"] == []
+
+
+def test_explicit_authentication_requirement_is_consistent():
+    result = analyze_request("Build a website. Authentication is required.")
+    assert "User Login" in result["features"]
+    assert "Login Requirement" not in result["missing"]
+    assert result["project_brief"]["login_requirement"] == "Required"
+
+
+def test_inability_does_not_override_explicit_login_requirement():
+    result = analyze_request(
+        "Build a website. Users cannot log in. Login is required."
+    )
+    assert "User Login" in result["features"]
+    assert result["project_brief"]["login_requirement"] == "Required"

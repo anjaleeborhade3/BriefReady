@@ -6,6 +6,7 @@ from .extractor import (
     extract_sentences,
 )
 from .conflicts import detect_conflicts
+from .login import is_login_inability, login_not_required
 
 
 def _has_budget(text):
@@ -100,7 +101,8 @@ def extract_features(request):
             r"\b(?:phones?|smartphones?|mobile devices?)\b"
         ),
         "User Login": (
-            r"\blogin\s+(?:is\s+)?required\b|"
+            r"\b(?:login|log[ -]?in|sign[ -]?in|authentication)\s+"
+            r"(?:functionality\s+)?(?:is\s+)?(?:required|needed|mandatory)\b|"
             r"\brequires?\s+login\b|"
             r"\b(?:customers|users|members|students)\b.*"
             r"\b(?:sign in|sign-in|log in|login|authenticate)\b|"
@@ -140,6 +142,10 @@ def extract_features(request):
 
     for feature, pattern in feature_patterns.items():
         for sentence in extract_sentences(request):
+            if feature == "User Login" and (
+                is_login_inability(sentence) or login_not_required(sentence)
+            ):
+                continue
             if not re.search(pattern, sentence, re.IGNORECASE):
                 continue
 
@@ -259,24 +265,7 @@ def classify_request(request):
     ) and "Technology" not in conflicting_topics:
         missing.append("Technology")
 
-    login_mentioned = (
-        "User Login" in features
-        or bool(re.search(
-            r"\b(?:login\s+(?:is\s+)?(?:not\s+)?"
-            r"(?:required|needed|optional)|"
-            r"no\s+login|without\s+login|"
-            r"requires?\s+login|"
-            r"sign[ -]?in\s+(?:is\s+)?"
-            r"(?:required|not\s+required)|"
-            r"log[ -]?in\s+(?:is\s+)?"
-            r"(?:required|not\s+required)|"
-            r"authenticate|authentication\s+is\s+"
-            r"(?:required|not\s+required))\b",
-            request,
-            re.IGNORECASE,
-        ))
-    )
-
+    login_mentioned = "User Login" in features or login_not_required(analysis_request)
     if not login_mentioned and "Login" not in conflicting_topics:
         missing.append("Login Requirement")
 

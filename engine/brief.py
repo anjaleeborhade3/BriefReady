@@ -1,5 +1,7 @@
 import re
 
+from .login import login_not_required
+
 
 def build_project_brief(classification, original_request):
     text = original_request
@@ -55,31 +57,12 @@ def build_project_brief(classification, original_request):
         for item in classification.get("conflicts", [])
     )
 
-    login_not_required = bool(re.search(
-        r"\b(?:cannot|can't|can not|unable to|not able to)\s+"
-        r"(?:log[ -]?in|sign[ -]?in|login)\b|"
-        r"\b(?:login|log[ -]?in|sign[ -]?in|authentication)\s+"
-        r"(?:is\s+)?not\s+(?:required|needed)\b|"
-        r"\bno\s+(?:login|sign[ -]?in|authentication)\b|"
-        r"\b(?:do|does)\s+not\s+require\s+"
-        r"(?:login|sign[ -]?in|authentication)\b|"
-        r"\bwithout\s+(?:login|sign[ -]?in)\b",
-        text,
-        re.IGNORECASE,
-    ))
-
-    login_required = (
-        "User Login" in classification.get("features", [])
-        or bool(re.search(
-            r"\b(?:sign[ -]?in|log[ -]?in|authentication)\b",
-            text,
-            re.IGNORECASE,
-        ))
-    )
+    login_excluded = login_not_required(text)
+    login_required = "User Login" in classification.get("features", [])
 
     if login_conflict:
         login = "Needs clarification"
-    elif login_not_required:
+    elif login_excluded:
         login = "Not required"
     elif login_required:
         login = "Required"

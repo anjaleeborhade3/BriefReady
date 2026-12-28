@@ -61,6 +61,7 @@ BriefReady is a Python-based, rule-driven project requirement analysis tool. It 
     │   ├── evidence.py
     │   ├── exports.py
     │   ├── extractor.py
+    │   ├── login.py
     │   ├── pdf_export.py
     │   ├── questions.py
     │   ├── state.py
@@ -117,7 +118,19 @@ BriefReady is a Python-based, rule-driven project requirement analysis tool. It 
 
 ## Verification
 
-The project test suite was verified with **128 passing tests** during the final audit on 28 December 2026. Compilation and Streamlit startup checks also passed during that audit.
+The local test suite passed **134 tests** on 28 December 2026. The 27 active Python files compiled successfully and `git diff --check` passed. The public app was reachable and generated a sample brief. The deployed version still showed the Ask client navigation issue, which is covered by the local regression test.
+
+## Application
+
+Public app: https://briefready-anjali.streamlit.app/
+
+## Round 3 report
+
+After the approved commit and push, generate a new PDF with the verified test count. The generator refuses to overwrite existing files.
+
+    python generate_report.py --output BriefReady_Round3_Final.pdf --test-count 134
+
+Use the actual passing-test count if it changes. The report records local Git references at generation time.
 
 ## Author
 

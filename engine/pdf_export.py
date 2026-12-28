@@ -3,6 +3,7 @@
 from io import BytesIO
 from xml.sax.saxutils import escape
 from pathlib import Path
+import re
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
@@ -22,11 +23,18 @@ from reportlab.platypus import (
 
 
 FONT_PATH = Path(
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+)
+
+
+DEVANAGARI_FONT_PATH = Path(
     "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf"
 )
 
 
 def _register_font():
+    if DEVANAGARI_FONT_PATH.exists() and "BriefReadyDevanagari" not in pdfmetrics.getRegisteredFontNames():
+        pdfmetrics.registerFont(TTFont("BriefReadyDevanagari", str(DEVANAGARI_FONT_PATH)))
     if FONT_PATH.exists():
         if "BriefReadyFont" not in pdfmetrics.getRegisteredFontNames():
             pdfmetrics.registerFont(
@@ -39,10 +47,16 @@ def _register_font():
 def _safe(value):
     if value is None or value == "":
         return "Not specified"
-    import re
     text = str(value).replace("\r\n", "\n").replace("\r", "\n")
     text = re.sub(r"<br\s*/?>", "\n", text, flags=re.IGNORECASE)
-    return escape(text).replace("\n", "<br/>")
+    text = escape(text).replace("\n", "<br/>")
+    if "BriefReadyDevanagari" in pdfmetrics.getRegisteredFontNames():
+        text = re.sub(
+            r"[\u0900-\u097f]+",
+            lambda match: '<font name="BriefReadyDevanagari">' + match.group() + "</font>",
+            text,
+        )
+    return text
 
 
 def _section(title, styles, story):
