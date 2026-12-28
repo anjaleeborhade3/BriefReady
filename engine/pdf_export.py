@@ -22,7 +22,7 @@ from reportlab.platypus import (
 
 
 FONT_PATH = Path(
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf"
 )
 
 
